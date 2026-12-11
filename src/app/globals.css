@@ -81,3 +81,18 @@
     @apply bg-canvas font-sans text-ink antialiased;
   }
 }
+
+/*
+  The transparency checkerboard (16 px squares), the recurring motif. Put it
+  behind anything that can be transparent. Colours follow the theme.
+*/
+@utility checker {
+  background-color: var(--color-check-a);
+  background-image: conic-gradient(
+    var(--color-check-b) 25%,
+    transparent 0 50%,
+    var(--color-check-b) 0 75%,
+    transparent 0
+  );
+  background-size: 1rem 1rem;
+}
