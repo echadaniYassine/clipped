@@ -6,6 +6,7 @@ import SiteFooter from "@/components/site/SiteFooter";
 import HeroScene from "@/components/home/HeroScene";
 import DropZone from "@/components/home/DropZone";
 import ChooseButton from "@/components/home/ChooseButton";
+import PhoneNotice from "@/components/home/PhoneNotice";
 
 const FACTS = [
   { key: "fact1", Icon: Lock, tile: "bg-brand-soft text-brand" },
@@ -35,6 +36,7 @@ export default async function HomePage() {
               {home.titleEnd}
             </h1>
             <p className="max-w-[35rem] text-lg leading-7 text-muted sm:text-xl sm:leading-[1.875rem]">{home.lead}</p>
+            <PhoneNotice title={home.phoneTitle} body={home.phoneBody} />
             <ChooseButton>{home.choose}</ChooseButton>
             <p className="max-w-[32.5rem] text-sm text-muted">{home.hint}</p>
           </div>

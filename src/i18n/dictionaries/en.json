@@ -34,7 +34,9 @@
     "fact2Body": "Export at the original size as PNG, WebP or JPG. No watermark.",
     "fact3Title": "Fix it yourself",
     "fact3Body": "Restore or erase any edge with a brush, and undo any step.",
-    "sceneLabel": "Illustration: a photo editor erasing the background around a person"
+    "sceneLabel": "Illustration: a photo editor erasing the background around a person",
+    "phoneTitle": "Clipped needs a computer",
+    "phoneBody": "Removing a background uses several GB of memory, more than most phones and tablets have, so the page will likely stop partway. Open this page on a computer to use it."
   },
   "footer": {
     "credit": "A portfolio demo by Yassine Echadani. Model: BiRefNet_lite (MIT).",

@@ -34,7 +34,9 @@
     "fact2Body": "Exportez à la taille d'origine en PNG, WebP ou JPG. Sans filigrane.",
     "fact3Title": "Corrigez vous-même",
     "fact3Body": "Restaurez ou effacez chaque bord au pinceau, et annulez n'importe quelle étape.",
-    "sceneLabel": "Illustration : un éditeur photo efface le fond autour d'une personne"
+    "sceneLabel": "Illustration : un éditeur photo efface le fond autour d'une personne",
+    "phoneTitle": "Clipped a besoin d'un ordinateur",
+    "phoneBody": "Retirer un fond utilise plusieurs Go de mémoire, plus que la plupart des téléphones et tablettes, donc la page risque de s'arrêter en cours de route. Ouvrez cette page sur un ordinateur pour l'utiliser."
   },
   "footer": {
     "credit": "Une démo de portfolio par Yassine Echadani. Modèle : BiRefNet_lite (MIT).",
