@@ -131,31 +131,36 @@ export default function EditorPanel({ dict, locale, tab, settings, update, brush
       </Section>
 
       <Section id={ids.bg} title={dict.background} tab="background" active={tab}>
-        <div role="radiogroup" aria-labelledby={ids.bg} className="grid grid-cols-7 gap-1.5 max-lg:max-w-[20.625rem]">
+        {/* Native radios (one tab stop, arrow keys) for the ready-made backgrounds,
+            then a button that opens a file for your own image. */}
+        <div role="group" aria-labelledby={ids.bg} className="grid grid-cols-7 gap-1.5 max-lg:max-w-[20.625rem]">
           {swatches.map((swatch) => {
             const active = swatch.id === selected;
             return (
-              <button
+              <label
                 key={swatch.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                aria-label={swatch.label}
                 title={swatch.label}
-                onClick={() => update({ background: swatch.value })}
                 style={swatch.style}
-                className={`relative aspect-square w-full max-w-[2.625rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${swatch.className ?? ""} ${
+                className={`relative aspect-square w-full max-w-[2.625rem] cursor-pointer overflow-hidden rounded-xl has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand ${swatch.className ?? ""} ${
                   active ? "border-2 border-brand" : "border border-line"
                 }`}
               >
+                <input
+                  type="radio"
+                  name="background"
+                  value={swatch.id}
+                  checked={active}
+                  onChange={() => update({ background: swatch.value })}
+                  aria-label={swatch.label}
+                  className="sr-only"
+                />
                 {swatch.blur && <span aria-hidden="true" className="absolute inset-1.5 rounded-full bg-glow-coral blur-[3px]" />}
-              </button>
+              </label>
             );
           })}
           <button
             type="button"
-            role="radio"
-            aria-checked={background.kind === "image"}
+            aria-pressed={background.kind === "image"}
             aria-label={background.kind === "image" ? dict.bgImageChange : dict.bgImage}
             title={dict.bgImage}
             onClick={() => fileRef.current?.click()}

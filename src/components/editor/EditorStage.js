@@ -126,12 +126,17 @@ export default function EditorStage({ layers, view, cutout, revision, background
   const zoomBy = (factor) => setZoom(Math.min(ZOOM_MAX, Math.max(fit / 2, scale * factor)));
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center gap-4 p-3 lg:px-8 lg:pt-8 lg:pb-6">
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col items-center gap-4 p-3 lg:px-8 lg:pt-8 lg:pb-6">
       <section
         aria-label={dict.canvasLabel}
         className="relative w-full min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-surface"
       >
-        <div ref={viewportRef} className="absolute inset-3 overflow-auto lg:inset-6">
+        {/* Focusable so the zoomed image can be scrolled with the arrow keys. */}
+        <div
+          ref={viewportRef}
+          tabIndex={0}
+          className="absolute inset-3 overflow-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:inset-6"
+        >
           {layers && size && (
             <div
               className="relative mx-auto my-auto"
@@ -215,6 +220,6 @@ export default function EditorStage({ layers, view, cutout, revision, background
           </button>
         </div>
       )}
-    </div>
+    </main>
   );
 }

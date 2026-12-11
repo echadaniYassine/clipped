@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4.3.5",
+    "axe-core": "^4.14.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "protobufjs": "^7.6.6",
