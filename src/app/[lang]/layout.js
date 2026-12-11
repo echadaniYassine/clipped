@@ -13,6 +13,12 @@ import "../globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
+// The site's address for canonical and hreflang links: NEXT_PUBLIC_SITE_URL if
+// set, else the production domain Vercel provides at build time, else localhost.
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 // Build-time: prerender one static version of the site per language.
 export async function generateStaticParams() {
   return locales.map((locale) => ({ lang: locale }));
@@ -22,7 +28,7 @@ export async function generateStaticParams() {
 export async function generateMetadata() {
   const dict = await getDictionary();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(SITE_URL),
     title: dict.meta.title,
     description: dict.meta.description,
     alternates: {

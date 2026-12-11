@@ -2,6 +2,8 @@
 
 Remove the background of a photo **entirely in your browser**. The image never leaves your device: the model runs on your graphics card (WebGPU), or on your processor (WebAssembly) when that isn't available.
 
+**Live demo: [clipped-one.vercel.app](https://clipped-one.vercel.app)**
+
 A portfolio demo by Yassine Echadani, the project after [Dossier](https://github.com/echadaniYassine/dossier). No account, no payments, no tracking.
 
 ![Clipped editor: a photo with its background removed, next to the edit panel](docs/screenshot.webp)
