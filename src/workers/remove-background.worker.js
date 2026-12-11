@@ -3,7 +3,9 @@
 //
 // Messages in:  { type: "run", file, refine, device? }  (device "wasm" forces the CPU path)
 // Messages out: { type: "progress", phase, loaded?, total? }
-//               { type: "done", width, height, alpha, refined, device, timings }
+//               { type: "done", width, height, original, alpha, refined, device, timings }
+//               (original: the decoded photo as RGBA, so the page never decodes it twice
+//               and HEIC works everywhere)
 //               { type: "error", code, message }  (code "webgpu": WebGPU could not run
 //               the model on this GPU; the page restarts the job with device "wasm")
 // Phases: "download" (model files, with bytes), "load" (model into memory),
@@ -100,7 +102,13 @@ async function run({ file, refine, device: forced, dtype, sessionOptions }) {
   lap("load");
 
   post({ type: "progress", phase: "decode" });
-  const { data, width, height } = await decode(file);
+  let decoded;
+  try {
+    decoded = await decode(file);
+  } catch (error) {
+    throw Object.assign(error instanceof Error ? error : new Error(String(error)), { code: "decode" });
+  }
+  const { data, width, height } = decoded;
   lap("decode");
 
   post({ type: "progress", phase: "segment" });
@@ -129,8 +137,8 @@ async function run({ file, refine, device: forced, dtype, sessionOptions }) {
   }
 
   post(
-    { type: "done", width, height, alpha, refined, device, timings },
-    [alpha.buffer, ...(refined ? [refined.buffer] : [])]
+    { type: "done", width, height, original: data, alpha, refined, device, timings },
+    [data.buffer, alpha.buffer, ...(refined ? [refined.buffer] : [])]
   );
 }
 

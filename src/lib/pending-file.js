@@ -7,8 +7,7 @@ export function setPendingFile(file) {
   pending = file;
 }
 
-export function takePendingFile() {
-  const file = pending;
-  pending = null;
-  return file;
+// Not cleared on read: React may run a state initializer twice in development.
+export function getPendingFile() {
+  return pending;
 }
