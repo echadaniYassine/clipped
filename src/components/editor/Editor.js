@@ -2,12 +2,14 @@
 // The editor, from the Figma "Editor — Desktop/Mobile" frames.
 // Flow: the image chosen on Home arrives in memory → the worker removes the
 // background (progress, Cancel) → the result shows with the settings panel.
-// Brush, undo and redo come in milestone 4.
+// The refine brush edits the cut-out (see useEdits.js), with undo and redo.
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, CircleDashed, Columns2, Download, Grid2x2, Info } from "lucide-react";
+import { Brush, ChevronLeft, CircleDashed, Columns2, Download, Grid2x2, Info, Redo2, Undo2 } from "lucide-react";
 import { useRemoveBackground } from "@/components/remove/useRemoveBackground";
 import { useLayers } from "@/components/editor/useLayers";
+import { useEdits } from "@/components/editor/useEdits";
+import { BRUSH_DEFAULT, stepSize } from "@/lib/brush";
 import { downloadBlob, exportName, FORMATS, useExport } from "@/components/editor/useExport";
 import EditorStage from "@/components/editor/EditorStage";
 import EditorPanel from "@/components/editor/EditorPanel";
@@ -21,6 +23,7 @@ import { t } from "@/lib/t";
 
 const TABS = [
   { id: "compare", Icon: Columns2, key: "tabCompare" },
+  { id: "refine", Icon: Brush, key: "tabRefine" },
   { id: "edges", Icon: CircleDashed, key: "tabEdges" },
   { id: "background", Icon: Grid2x2, key: "tabBackground" },
   { id: "export", Icon: Download, key: "tabExport" },
@@ -39,6 +42,7 @@ export default function Editor({ locale, dict, homeDict }) {
     longSide: null,
   });
   const [tab, setTab] = useState("compare");
+  const [brush, setBrush] = useState({ mode: "restore", size: BRUSH_DEFAULT });
   const downloadRef = useRef(null);
   const update = (patch) => setSettings((previous) => ({ ...previous, ...patch }));
 
@@ -48,8 +52,28 @@ export default function Editor({ locale, dict, homeDict }) {
 
   const result = state.status === "done" ? state : null;
   const layers = useLayers(result);
-  const cutout = layers ? (settings.edgeRefine && layers.refined ? layers.refined : layers.raw) : null;
-  const exported = useExport({ layers, cutout, background: settings.background, format: settings.format, longSide: settings.longSide });
+  const base = layers ? (settings.edgeRefine && layers.refined ? layers.refined : layers.raw) : null;
+  const edits = useEdits(layers, base);
+  const { cutout, revision } = edits;
+  const exported = useExport({ layers, cutout, revision, background: settings.background, format: settings.format, longSide: settings.longSide });
+
+  // Shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl+Y redo, [ and ] brush size.
+  // Not while typing in a field, where the keys keep their usual meaning.
+  useEffect(() => {
+    function onKey(event) {
+      if (!layers || event.target.closest?.("input[type=text], textarea, [contenteditable]")) return;
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
+        event.preventDefault();
+        if (key === "y" || event.shiftKey) edits.redo();
+        else edits.undo();
+      } else if (!event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "[" || event.key === "]")) {
+        setBrush((previous) => ({ ...previous, size: stepSize(previous.size, event.key === "]" ? 1 : -1) }));
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [layers, edits]);
 
   // A quick preview of the photo behind the progress card (not for HEIC,
   // which browsers can't show directly).
@@ -99,13 +123,30 @@ export default function Editor({ locale, dict, homeDict }) {
             <span className="max-lg:hidden">{result ? " · " : ""}{formatSize(file.size, locale)}</span>
           </p>
         </div>
+        <div className="flex gap-2">
+          <button type="button" disabled={!edits.canUndo} onClick={edits.undo} aria-label={dict.undo} title={dict.undo} className={iconButtonClass}>
+            <Undo2 aria-hidden="true" className="size-5" />
+          </button>
+          <button type="button" disabled={!edits.canRedo} onClick={edits.redo} aria-label={dict.redo} title={dict.redo} className={iconButtonClass}>
+            <Redo2 aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+        <span aria-hidden="true" className="hidden h-px w-2 lg:block" />
         <button type="button" disabled={!layers} onClick={onExport} className={buttonClass("primary", "max-lg:min-h-10 max-lg:px-4 max-lg:py-2.5")}>
           {dict.export}
         </button>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <EditorStage layers={layers} view={settings.view} cutout={cutout} background={settings.background} dict={dict}>
+        <EditorStage
+          layers={layers}
+          view={settings.view}
+          cutout={cutout}
+          revision={revision}
+          background={settings.background}
+          brush={{ ...brush, begin: (point) => edits.begin(point, brush.mode, brush.size), extend: edits.extend, end: edits.end }}
+          dict={dict}
+        >
           {!layers && (
             <div className="absolute inset-0 flex items-center justify-center p-6">
               {previewUrl && (
@@ -171,6 +212,8 @@ export default function Editor({ locale, dict, homeDict }) {
                 tab={tab}
                 settings={settings}
                 update={update}
+                brush={brush}
+                setBrush={setBrush}
                 hasRefined={Boolean(layers.refined)}
                 layers={layers}
                 exported={exported}
@@ -184,7 +227,10 @@ export default function Editor({ locale, dict, homeDict }) {
                   key={id}
                   type="button"
                   aria-pressed={tab === id}
-                  onClick={() => setTab(id)}
+                  onClick={() => {
+                    setTab(id);
+                    if (id === "refine" && settings.view === "compare") update({ view: "result" });
+                  }}
                   className={`flex flex-1 flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-brand ${
                     tab === id ? "bg-brand-soft text-brand" : "text-muted"
                   }`}

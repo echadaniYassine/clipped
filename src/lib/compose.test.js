@@ -13,12 +13,11 @@ describe("fitLongSide", () => {
 });
 
 describe("buildLayers", () => {
-  it("puts the mask in the alpha of the cut-out and draws it grey in the mask view", () => {
+  it("puts the mask in the alpha of the cut-out", () => {
     const original = new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 255]);
     const alpha = new Uint8Array([0, 200]);
-    const { raw, mask, refined } = buildLayers({ width: 2, height: 1, original, alpha, refined: null });
+    const { raw, refined } = buildLayers({ original, alpha, refined: null });
     expect([...raw]).toEqual([10, 20, 30, 0, 40, 50, 60, 200]);
-    expect([...mask]).toEqual([0, 0, 0, 255, 200, 200, 200, 255]);
     expect(refined).toBe(null);
     expect([...original]).toEqual([10, 20, 30, 255, 40, 50, 60, 255]); // not modified
   });

@@ -14,11 +14,11 @@ export const FORMATS = {
 const QUALITY = 0.92; // WebP and JPG
 const DEBOUNCE_MS = 350;
 
-export function useExport({ layers, cutout, background, format, longSide }) {
+export function useExport({ layers, cutout, revision, background, format, longSide }) {
   const [result, setResult] = useState(null); // { key, blob, width, height }
 
   const target = layers ? fitLongSide(layers.width, layers.height, longSide) : null;
-  const key = layers && cutout ? [format, target.width, target.height, background.kind, background.color ?? "", background.bitmap ? 1 : 0, cutout === layers.refined ? "r" : "o"].join("|") : null;
+  const key = layers && cutout ? [format, target.width, target.height, background.kind, background.color ?? "", background.id ?? "", revision].join("|") : null;
 
   useEffect(() => {
     if (!key) return undefined;

@@ -88,7 +88,16 @@
     "tabCompare": "Compare",
     "tabEdges": "Edges",
     "tabBackground": "Background",
-    "tabExport": "Export"
+    "tabExport": "Export",
+    "refine": "Refine",
+    "restore": "Restore",
+    "erase": "Erase",
+    "brushSize": "Size",
+    "undo": "Undo",
+    "redo": "Redo",
+    "tabRefine": "Refine",
+    "refineHint": "Paint on the image to bring back or remove parts. Shortcuts: [ and ] change the size, Ctrl+Z undoes.",
+    "brushArea": "Brush: drag on the image to {mode}"
   },
   "notFound": {
     "title": "Page not found",

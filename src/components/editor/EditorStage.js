@@ -7,12 +7,15 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight, Minus, Plus } from "lucide-react";
 import { drawComposite, fitLongSide } from "@/lib/compose";
 import { iconButtonClass } from "@/components/ui/button";
+import { t } from "@/lib/t";
 
 const PREVIEW_MAX = 2048;
 const ZOOM_STEP = 1.25;
 const ZOOM_MAX = 4;
 
-export default function EditorStage({ layers, view, cutout, background, dict, children }) {
+// brush: { mode, size, begin(point), extend(point), end() } — painting works in
+// the Result and Mask views; in Compare the drag moves the slider instead.
+export default function EditorStage({ layers, view, cutout, revision, background, brush, dict, children }) {
   const viewportRef = useRef(null);
   const beforeRef = useRef(null);
   const afterRef = useRef(null);
@@ -20,6 +23,8 @@ export default function EditorStage({ layers, view, cutout, background, dict, ch
   const [split, setSplit] = useState(50);
   const [zoom, setZoom] = useState(null); // null = fit
   const [box, setBox] = useState(null);
+  const [cursor, setCursor] = useState(null); // brush outline position, in display px
+  const painting = useRef(false);
 
   const preview = layers ? fitLongSide(layers.width, layers.height, PREVIEW_MAX) : null;
 
@@ -35,20 +40,29 @@ export default function EditorStage({ layers, view, cutout, background, dict, ch
     return () => observer.disconnect();
   }, []);
 
-  // Draw the original and the mask once per image.
+  // Draw the original once per image.
   useEffect(() => {
-    if (!layers || !preview) return;
-    for (const [ref, bitmap] of [
-      [beforeRef, layers.original],
-      [maskRef, layers.mask],
-    ]) {
-      const canvas = ref.current;
-      if (!canvas) continue;
-      canvas.width = preview.width;
-      canvas.height = preview.height;
-      canvas.getContext("2d").drawImage(bitmap, 0, 0, preview.width, preview.height);
-    }
+    const canvas = beforeRef.current;
+    if (!layers || !preview || !canvas) return;
+    canvas.width = preview.width;
+    canvas.height = preview.height;
+    canvas.getContext("2d").drawImage(layers.original, 0, 0, preview.width, preview.height);
   }, [layers, preview?.width, preview?.height]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The mask view: the cut-out's transparency in grey (white = kept), so brush
+  // edits show here too. Drawn only while the Mask view is open.
+  useEffect(() => {
+    const canvas = maskRef.current;
+    if (view !== "mask" || !preview || !canvas || !cutout) return;
+    canvas.width = preview.width;
+    canvas.height = preview.height;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#000";
+    context.fillRect(0, 0, preview.width, preview.height);
+    context.filter = "brightness(0) invert(1)";
+    context.drawImage(cutout, 0, 0, preview.width, preview.height);
+    context.filter = "none";
+  }, [view, cutout, revision, preview?.width, preview?.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Redraw the result whenever the cut-out or the background changes.
   useEffect(() => {
@@ -61,12 +75,53 @@ export default function EditorStage({ layers, view, cutout, background, dict, ch
       original: layers.original,
       background,
     });
-  }, [layers, cutout, background, preview?.width, preview?.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layers, cutout, revision, background, preview?.width, preview?.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fit = layers && box ? Math.min(box.width / layers.width, box.height / layers.height, 1) : 1;
   const scale = zoom ?? fit;
   const size = layers ? { width: Math.round(layers.width * scale), height: Math.round(layers.height * scale) } : null;
   const percent = Math.max(1, Math.round(scale * 100));
+
+  const canPaint = brush && view !== "compare";
+  // Pointer position → image pixels.
+  const toImage = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: ((event.clientX - rect.left) / rect.width) * layers.width, y: ((event.clientY - rect.top) / rect.height) * layers.height };
+  };
+  const track = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCursor({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+  };
+  const brushHandlers = canPaint
+    ? {
+        onPointerDown(event) {
+          if (event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          painting.current = true;
+          track(event);
+          brush.begin(toImage(event));
+        },
+        onPointerMove(event) {
+          track(event);
+          if (painting.current) brush.extend(toImage(event));
+        },
+        onPointerUp(event) {
+          if (!painting.current) return;
+          painting.current = false;
+          // The last move event may come before the pointer's final position.
+          brush.extend(toImage(event));
+          brush.end();
+        },
+        onPointerCancel() {
+          if (!painting.current) return;
+          painting.current = false;
+          brush.end();
+        },
+        onPointerLeave(event) {
+          if (event.pointerType === "mouse" && !painting.current) setCursor(null);
+        },
+      }
+    : {};
 
   const zoomBy = (factor) => setZoom(Math.min(ZOOM_MAX, Math.max(fit / 2, scale * factor)));
 
@@ -85,6 +140,28 @@ export default function EditorStage({ layers, view, cutout, background, dict, ch
               <div className={`absolute inset-0 ${background.kind === "transparent" ? "checker" : ""}`} />
               <canvas ref={afterRef} className="absolute inset-0 size-full" hidden={view === "mask"} />
               <canvas ref={maskRef} className="absolute inset-0 size-full" hidden={view !== "mask"} />
+              {canPaint && (
+                <div
+                  role="img"
+                  aria-label={t(dict.brushArea, { mode: (brush.mode === "erase" ? dict.erase : dict.restore).toLowerCase() })}
+                  className="absolute inset-0 cursor-none touch-none"
+                  {...brushHandlers}
+                >
+                  {cursor && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute rounded-full border-2 border-glow-coral shadow-[0_0_0_1px] shadow-black/40"
+                      style={{
+                        left: cursor.x,
+                        top: cursor.y,
+                        width: brush.size * scale,
+                        height: brush.size * scale,
+                        transform: "translate(-50%, -50%)",
+                      }}
+                    />
+                  )}
+                </div>
+              )}
               <canvas
                 ref={beforeRef}
                 aria-hidden="true"

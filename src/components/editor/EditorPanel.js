@@ -3,7 +3,7 @@
 // On desktop all sections show in a side panel. On phones one section shows at
 // a time in a bottom sheet, picked with the bottom toolbar (see Editor.js).
 import { useId, useRef } from "react";
-import { ImagePlus } from "lucide-react";
+import { Eraser, ImagePlus, Pencil } from "lucide-react";
 import Segmented from "@/components/ui/Segmented";
 import Switch from "@/components/ui/Switch";
 import { buttonClass } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { formatSize } from "@/lib/format-size";
 import { t } from "@/lib/t";
 import { IMAGE_ACCEPT } from "@/lib/image-file";
 import { FORMATS } from "@/components/editor/useExport";
+import { BRUSH_MAX, BRUSH_MIN } from "@/lib/brush";
 
 const LONG_SIDES = [null, 2048, 1024];
 
@@ -26,8 +27,18 @@ function Section({ id, title, tab, active, children }) {
   );
 }
 
-export default function EditorPanel({ dict, locale, tab, settings, update, hasRefined, layers, exported, onDownload, downloadRef }) {
-  const ids = { view: useId(), edges: useId(), bg: useId(), export: useId(), refine: useId(), refineHint: useId() };
+export default function EditorPanel({ dict, locale, tab, settings, update, brush, setBrush, hasRefined, layers, exported, onDownload, downloadRef }) {
+  const ids = {
+    view: useId(),
+    brush: useId(),
+    brushHint: useId(),
+    brushSize: useId(),
+    edges: useId(),
+    bg: useId(),
+    export: useId(),
+    refine: useId(),
+    refineHint: useId(),
+  };
   const fileRef = useRef(null);
   const { view, edgeRefine, background, format, longSide } = settings;
 
@@ -63,6 +74,42 @@ export default function EditorPanel({ dict, locale, tab, settings, update, hasRe
         />
       </Section>
 
+      <Section id={ids.brush} title={dict.refine} tab="refine" active={tab}>
+        <Segmented
+          label={dict.refine}
+          name="brush"
+          value={brush.mode}
+          onChange={(mode) => {
+            setBrush({ ...brush, mode });
+            // Painting happens in the Result or Mask view.
+            if (settings.view === "compare") update({ view: "result" });
+          }}
+          options={[
+            { value: "restore", label: dict.restore, icon: Pencil },
+            { value: "erase", label: dict.erase, icon: Eraser },
+          ]}
+        />
+        <div className="flex items-center gap-3">
+          <label htmlFor={ids.brushSize} className="text-sm font-medium text-muted">
+            {dict.brushSize}
+          </label>
+          <input
+            id={ids.brushSize}
+            type="range"
+            min={BRUSH_MIN}
+            max={BRUSH_MAX}
+            value={brush.size}
+            onChange={(event) => setBrush({ ...brush, size: Number(event.target.value) })}
+            aria-describedby={ids.brushHint}
+            className="h-1.5 min-w-0 flex-1 cursor-pointer accent-brand"
+          />
+          <span className="w-14 text-end font-mono text-[0.8125rem] text-ink">{brush.size} px</span>
+        </div>
+        <p id={ids.brushHint} className="text-[0.8125rem] text-muted">
+          {dict.refineHint}
+        </p>
+      </Section>
+
       <Section id={ids.edges} title={dict.edges} tab="edges" active={tab}>
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -84,7 +131,7 @@ export default function EditorPanel({ dict, locale, tab, settings, update, hasRe
       </Section>
 
       <Section id={ids.bg} title={dict.background} tab="background" active={tab}>
-        <div role="radiogroup" aria-labelledby={ids.bg} className="flex flex-wrap gap-1.5">
+        <div role="radiogroup" aria-labelledby={ids.bg} className="grid grid-cols-7 gap-1.5 max-lg:max-w-[20.625rem]">
           {swatches.map((swatch) => {
             const active = swatch.id === selected;
             return (
@@ -97,7 +144,7 @@ export default function EditorPanel({ dict, locale, tab, settings, update, hasRe
                 title={swatch.label}
                 onClick={() => update({ background: swatch.value })}
                 style={swatch.style}
-                className={`relative size-[2.625rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${swatch.className ?? ""} ${
+                className={`relative aspect-square w-full max-w-[2.625rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${swatch.className ?? ""} ${
                   active ? "border-2 border-brand" : "border border-line"
                 }`}
               >
@@ -112,7 +159,7 @@ export default function EditorPanel({ dict, locale, tab, settings, update, hasRe
             aria-label={background.kind === "image" ? dict.bgImageChange : dict.bgImage}
             title={dict.bgImage}
             onClick={() => fileRef.current?.click()}
-            className={`flex size-[2.625rem] items-center justify-center overflow-hidden rounded-xl bg-canvas text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+            className={`flex aspect-square w-full max-w-[2.625rem] items-center justify-center overflow-hidden rounded-xl bg-canvas text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
               background.kind === "image" ? "border-2 border-brand" : "border border-line"
             }`}
           >
@@ -131,7 +178,7 @@ export default function EditorPanel({ dict, locale, tab, settings, update, hasRe
               if (!file) return;
               try {
                 const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-                update({ background: { kind: "image", bitmap } });
+                update({ background: { kind: "image", bitmap, id: Date.now() } });
               } catch {
                 // Not decodable here (for example HEIC as a background): keep the current one.
               }

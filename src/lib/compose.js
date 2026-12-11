@@ -46,14 +46,10 @@ export function fitLongSide(width, height, max) {
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
-// RGBA pixels for the three layers the editor needs, from the worker's result.
-export function buildLayers({ width, height, original, alpha, refined }) {
+// RGBA pixels of the cut-outs, from the worker's result: the photo with the
+// model's mask as alpha, and the Edge refine version when there is one.
+export function buildLayers({ original, alpha, refined }) {
   const raw = new Uint8ClampedArray(original);
-  const mask = new Uint8ClampedArray(width * height * 4);
-  for (let i = 0; i < alpha.length; i++) {
-    raw[4 * i + 3] = alpha[i];
-    mask[4 * i] = mask[4 * i + 1] = mask[4 * i + 2] = alpha[i];
-    mask[4 * i + 3] = 255;
-  }
-  return { raw, mask, refined: refined ?? null };
+  for (let i = 0; i < alpha.length; i++) raw[4 * i + 3] = alpha[i];
+  return { raw, refined: refined ?? null };
 }

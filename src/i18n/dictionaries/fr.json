@@ -88,7 +88,16 @@
     "tabCompare": "Comparer",
     "tabEdges": "Bords",
     "tabBackground": "Fond",
-    "tabExport": "Exporter"
+    "tabExport": "Exporter",
+    "refine": "Retoucher",
+    "restore": "Restaurer",
+    "erase": "Effacer",
+    "brushSize": "Taille",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "tabRefine": "Retouche",
+    "refineHint": "Peignez sur l'image pour faire revenir ou retirer des parties. Raccourcis : [ et ] changent la taille, Ctrl+Z annule.",
+    "brushArea": "Pinceau : faites glisser sur l'image pour {mode}"
   },
   "notFound": {
     "title": "Page introuvable",
