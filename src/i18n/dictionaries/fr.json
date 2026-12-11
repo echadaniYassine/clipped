@@ -37,7 +37,11 @@
     "sceneLabel": "Illustration : un éditeur photo efface le fond autour d'une personne"
   },
   "footer": {
-    "credit": "Une démo de portfolio par Yassine Echadani. Modèle : BiRefNet_lite (MIT)."
+    "credit": "Une démo de portfolio par Yassine Echadani. Modèle : BiRefNet_lite (MIT).",
+    "privacy": "Confidentialité",
+    "offlineReady": "Fonctionne hors ligne",
+    "offlineAfterFirst": "Fonctionne hors ligne après votre première image",
+    "offline": "Vous êtes hors ligne. Clipped fonctionne quand même."
   },
   "editor": {
     "back": "Retour à l'accueil",
@@ -114,5 +118,22 @@
     "title": "Page introuvable",
     "body": "Cette page n'existe pas.",
     "home": "Retour à l'accueil"
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "metaTitle": "Confidentialité · Clipped",
+    "updated": "Dernière mise à jour : 11 décembre 2026",
+    "intro": "Clipped retire le fond sur votre propre appareil. Cette page dit exactement ce qui arrive à vos images et ce qui est enregistré.",
+    "imagesTitle": "Vos images",
+    "imagesBody": "Votre photo est ouverte, traitée et exportée dans votre navigateur. Elle n'est jamais envoyée : Clipped n'a aucun serveur qui reçoit des images. Quand vous fermez l'onglet, elle disparaît.",
+    "downloadsTitle": "Ce que votre navigateur télécharge",
+    "downloadsBody": "À votre première visite, votre navigateur télécharge le site et le modèle de détourage depuis ce site uniquement : environ 115 Mo, ou 98 Mo pour le modèle plus léger utilisé sur les appareils sans WebGPU. Ils sont gardés dans le stockage de votre navigateur, pour que les visites suivantes démarrent plus vite et fonctionnent hors ligne. Pour les supprimer, effacez les données de ce site dans les réglages de votre navigateur.",
+    "storedTitle": "Ce qui est enregistré sur votre appareil",
+    "storedBody": "Votre choix de thème clair ou sombre et votre langue (un cookie nommé NEXT_LOCALE), et une note quand votre carte graphique n'a pas pu faire tourner le modèle, pour que Clipped passe directement par le processeur la fois suivante. Quand vous ouvrez une photo, elle passe un instant par le stockage de votre navigateur (IndexedDB) sur cet appareil, pour que l'éditeur la reçoive même hors ligne, et elle est supprimée dès que l'éditeur s'ouvre. Rien d'autre.",
+    "trackingTitle": "Aucun pistage",
+    "trackingBody": "Pas de statistiques, pas de publicité, pas de compte et pas d'autres cookies. L'hébergeur du site peut garder des journaux standard des pages demandées (comme l'adresse IP et l'heure), comme pour tout site. Ces demandes ne contiennent jamais vos images.",
+    "modelTitle": "Le modèle",
+    "modelBody": "Le détourage utilise BiRefNet_lite de Peng Zheng et ses co-auteurs (licence MIT), converti en ONNX par onnx-community, et un export en 512 px par studioludens (licence MIT) pour les appareils sans WebGPU. Clipped sert ces deux fichiers depuis son propre site.",
+    "back": "Retour à l'accueil"
   }
 }

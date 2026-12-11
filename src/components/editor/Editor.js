@@ -17,7 +17,7 @@ import Processing from "@/components/editor/Processing";
 import DropZone from "@/components/home/DropZone";
 import LogoMark from "@/components/ui/LogoMark";
 import { buttonClass, iconButtonClass } from "@/components/ui/button";
-import { getPendingFile } from "@/lib/pending-file";
+import { getPendingFile, takeStoredFile } from "@/lib/pending-file";
 import { isHeic } from "@/lib/heic-file";
 import { formatSize } from "@/lib/format-size";
 import { t } from "@/lib/t";
@@ -32,7 +32,22 @@ const TABS = [
 
 
 export default function Editor({ locale, dict, homeDict }) {
-  const [file] = useState(getPendingFile);
+  const [file, setFile] = useState(getPendingFile);
+  // false until we know whether a file was handed over (see lib/pending-file.js).
+  const [checked, setChecked] = useState(() => Boolean(getPendingFile()));
+
+  // Always clear the stored copy; use it when memory was lost (offline reload).
+  useEffect(() => {
+    let cancelled = false;
+    takeStoredFile().then((stored) => {
+      if (cancelled) return;
+      if (stored && !getPendingFile()) setFile(stored);
+      setChecked(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const { state, start, cancel } = useRemoveBackground();
   const [settings, setSettings] = useState({
     view: "compare",
@@ -80,6 +95,7 @@ export default function Editor({ locale, dict, homeDict }) {
   const previewUrl = useMemo(() => (file && !isHeic(file) ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
 
+  if (!file && !checked) return <div className="flex-1" />;
   if (!file) {
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-5 py-12">

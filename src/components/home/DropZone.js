@@ -16,13 +16,13 @@ export default function DropZone({ locale, dict }) {
   const depth = useRef(0);
   const errorId = useId();
 
-  function open(file) {
+  async function open(file) {
     if (!isSupportedImage(file)) {
       setError(true);
       return;
     }
     setError(false);
-    setPendingFile(file);
+    await setPendingFile(file);
     router.push(`/${locale}/editor`);
   }
 

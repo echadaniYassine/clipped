@@ -70,7 +70,7 @@ export default async function HomePage() {
           </ul>
         </section>
       </main>
-      <SiteFooter dict={dict} />
+      <SiteFooter locale={locale} dict={dict} />
     </>
   );
 }

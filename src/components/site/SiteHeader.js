@@ -18,7 +18,7 @@ export default function SiteHeader({ locale, dict }) {
       <nav aria-label={dict.nav.main} className="hidden md:block">
         <ul className="flex items-center gap-8 font-medium text-muted">
           <li>
-            <a href="#how" className="rounded hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+            <a href={`/${locale}#how`} className="rounded hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
               {dict.nav.how}
             </a>
           </li>

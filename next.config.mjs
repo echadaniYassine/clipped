@@ -1,3 +1,5 @@
+import { withSerwist } from "@serwist/turbopack";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   cacheComponents: true,
@@ -12,5 +14,6 @@ const nextConfig = {
   },
 };
 
-// The service worker (Serwist, as in Dossier) is added in milestone 6.
-export default nextConfig;
+// withSerwist keeps esbuild out of the server bundle (it is only used to
+// build the service worker; see app/serwist/[path]/route.js).
+export default withSerwist(nextConfig);

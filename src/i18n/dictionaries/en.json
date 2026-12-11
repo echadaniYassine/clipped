@@ -37,7 +37,11 @@
     "sceneLabel": "Illustration: a photo editor erasing the background around a person"
   },
   "footer": {
-    "credit": "A portfolio demo by Yassine Echadani. Model: BiRefNet_lite (MIT)."
+    "credit": "A portfolio demo by Yassine Echadani. Model: BiRefNet_lite (MIT).",
+    "privacy": "Privacy",
+    "offlineReady": "Works offline",
+    "offlineAfterFirst": "Works offline after your first image",
+    "offline": "You're offline. Clipped still works."
   },
   "editor": {
     "back": "Back to home",
@@ -114,5 +118,22 @@
     "title": "Page not found",
     "body": "This page does not exist.",
     "home": "Back to home"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "metaTitle": "Privacy · Clipped",
+    "updated": "Last updated: 11 December 2026",
+    "intro": "Clipped removes backgrounds on your own device. This page says exactly what happens to your images and what is stored.",
+    "imagesTitle": "Your images",
+    "imagesBody": "Your photo is opened, processed and exported inside your browser. It is never uploaded: Clipped has no server that receives images. When you close the tab, it is gone.",
+    "downloadsTitle": "What your browser downloads",
+    "downloadsBody": "On your first visit, your browser downloads the site and the background-removal model from this site only: about 115 MB, or 98 MB for the smaller model used on devices without WebGPU. They are kept in your browser's storage, so later visits start faster and work offline. To remove them, clear this site's data in your browser settings.",
+    "storedTitle": "What is saved on your device",
+    "storedBody": "Your light or dark theme choice and your language (a cookie named NEXT_LOCALE), and a note when your graphics card could not run the model, so Clipped goes straight to the processor next time. When you open a photo, it passes through your browser's own storage (IndexedDB) on this device for a moment, so the editor still gets it offline, and is deleted as soon as the editor opens. Nothing else.",
+    "trackingTitle": "No tracking",
+    "trackingBody": "No analytics, no ads, no account and no other cookies. The company that hosts the site may keep standard logs of page requests (such as IP address and time), as for any website. Those requests never contain your images.",
+    "modelTitle": "The model",
+    "modelBody": "Background removal uses BiRefNet_lite by Peng Zheng and co-authors (MIT license), converted to ONNX by the onnx-community, and a 512 px export by studioludens (MIT license) for devices without WebGPU. Clipped serves both files from its own site.",
+    "back": "Back to home"
   }
 }

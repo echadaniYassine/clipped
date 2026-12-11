@@ -1,11 +1,11 @@
 // Root layout. It lives inside [lang], so every page gets its language from the
 // URL, and <html lang> always matches the page (/en -> "en", /fr -> "fr").
-// Nav and Footer are added in milestone 3, from the approved Figma frames.
 import { Geist, Geist_Mono } from "next/font/google";
 import { lang } from "next/root-params";
 import { locales, defaultLocale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { THEME_SCRIPT } from "@/lib/theme";
+import RegisterServiceWorker from "@/components/site/RegisterServiceWorker";
 import "../globals.css";
 
 // next/font downloads the fonts at build time and serves them from our own
@@ -56,6 +56,7 @@ export default async function RootLayout({ children }) {
         <div id="content" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </div>
+        <RegisterServiceWorker />
       </body>
     </html>
   );
