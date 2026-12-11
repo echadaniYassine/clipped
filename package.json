@@ -1,0 +1,30 @@
+{
+  "name": "clipped",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "prebuild": "npm run check:i18n",
+    "check:i18n": "node scripts/check-dictionaries.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@formatjs/intl-localematcher": "^0.10.4",
+    "lucide-react": "^1.90.0",
+    "negotiator": "^1.1.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.5",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
+  }
+}

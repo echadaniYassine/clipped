@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "Clipped : retirez le fond d'une image dans votre navigateur",
+    "description": "Détourez une photo sur votre propre appareil. Vos images ne sont jamais envoyées."
+  },
+  "nav": {
+    "skip": "Aller au contenu",
+    "home": "Accueil de Clipped",
+    "languageLabel": "Langue",
+    "darkTheme": "Thème sombre"
+  },
+  "home": {
+    "title": "Clipped",
+    "placeholder": "L'installation est prête. L'interface sera construite une fois le design validé."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas.",
+    "home": "Retour à l'accueil"
+  }
+}

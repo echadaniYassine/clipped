@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "Clipped: remove image backgrounds in your browser",
+    "description": "Cut out the background of a photo on your own device. Your images are never uploaded."
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "home": "Clipped home",
+    "languageLabel": "Language",
+    "darkTheme": "Dark theme"
+  },
+  "home": {
+    "title": "Clipped",
+    "placeholder": "Setup is ready. The interface is built after the design is approved."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist.",
+    "home": "Back to home"
+  }
+}

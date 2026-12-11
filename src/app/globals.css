@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. This is the ONLY place color values appear. In markup, use
+  the token names: bg-canvas, bg-surface, bg-raised, text-ink, text-muted,
+  border-line, bg-brand, text-brand-ink, bg-brand-soft, text-danger,
+  and the checkerboard pair check-a / check-b.
+
+  PROVISIONAL: neutral graphite + one blue accent, the direction proposed for
+  Figma. Every value is replaced by the approved Figma tokens (and checked for
+  WCAG AA) before any screen is built.
+*/
+@theme {
+  /* Each color is light-dark(light value, dark value), picked from color-scheme. */
+  --color-canvas: light-dark(#f5f5f4, #111113);
+  --color-surface: light-dark(#ffffff, #1a1a1d);
+  --color-raised: light-dark(#ffffff, #26262a);
+  --color-ink: light-dark(#18181b, #ededef);
+  --color-muted: light-dark(#5b5b63, #a1a1aa);
+  --color-line: light-dark(#e4e4e7, #2e2e33);
+  --color-brand: light-dark(#1d4ed8, #6b9bff);
+  --color-brand-ink: light-dark(#ffffff, #0b1530);
+  --color-brand-soft: light-dark(#e6edfd, #17223d);
+  --color-danger: light-dark(#c0261c, #ff8a7d);
+
+  /* Transparency checkerboard behind cut-out images (the recurring motif). */
+  --color-check-a: light-dark(#ffffff, #2a2a2e);
+  --color-check-b: light-dark(#e7e7ea, #1f1f22);
+}
+
+@layer base {
+  /*
+    Light or dark: follow the system unless the theme switch saved a choice
+    (the small script in layout.js sets data-theme before the first paint).
+  */
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+}
