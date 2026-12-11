@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- The Clipped mark: a checkerboard tile with a brand border. Colours are
+       copies of the brand, check-a and check-b tokens (light theme) in
+       globals.css: an icon file cannot read CSS variables. -->
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="#ffffff"/>
+  <path d="M2 9a7 7 0 0 1 7-7h7v14H2zM16 16h14v7a7 7 0 0 1-7 7h-7z" fill="#e7e7ea"/>
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="none" stroke="#1d4ed8" stroke-width="4"/>
+</svg>
