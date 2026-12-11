@@ -1,8 +1,8 @@
-# Clipped
+﻿# Clipped
 
 Remove the background of an image entirely in your browser. A portfolio demo by Yassine Echadani, following [Dossier](https://github.com/echadaniYassine/dossier).
 
-Status: milestone 0 (setup). The interface is built after the design is approved in Figma.
+Status: milestone 0 (setup) done. Design approved in Figma; tokens and fonts (Geist, Geist Mono) are in `src/app/globals.css`.
 
 ## Stack
 

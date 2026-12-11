@@ -1,11 +1,17 @@
 // Root layout. It lives inside [lang], so every page gets its language from the
 // URL, and <html lang> always matches the page (/en -> "en", /fr -> "fr").
-// Fonts, Nav and Footer are added once the design is approved in Figma.
+// Nav and Footer are added in milestone 3, from the approved Figma frames.
+import { Geist, Geist_Mono } from "next/font/google";
 import { lang } from "next/root-params";
 import { locales, defaultLocale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "../globals.css";
+
+// next/font downloads the fonts at build time and serves them from our own
+// domain: no request to Google from the visitor's browser. Geist is OFL-licensed.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 // Build-time: prerender one static version of the site per language.
 export async function generateStaticParams() {
@@ -35,7 +41,7 @@ export default async function RootLayout({ children }) {
   return (
     // suppressHydrationWarning: the head script may add data-theme to <html>
     // before React hydrates, and that difference is expected.
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies a saved light/dark choice before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
