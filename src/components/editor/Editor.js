@@ -13,6 +13,7 @@ import { BRUSH_DEFAULT, stepSize } from "@/lib/brush";
 import { downloadBlob, exportName, FORMATS, useExport } from "@/components/editor/useExport";
 import EditorStage from "@/components/editor/EditorStage";
 import EditorPanel from "@/components/editor/EditorPanel";
+import Processing from "@/components/editor/Processing";
 import DropZone from "@/components/home/DropZone";
 import LogoMark from "@/components/ui/LogoMark";
 import { buttonClass, iconButtonClass } from "@/components/ui/button";
@@ -29,7 +30,6 @@ const TABS = [
   { id: "export", Icon: Download, key: "tabExport" },
 ];
 
-const PHASES = { load: "phaseLoad", decode: "phaseDecode", segment: "phaseSegment", refine: "phaseRefine" };
 
 export default function Editor({ locale, dict, homeDict }) {
   const [file] = useState(getPendingFile);
@@ -93,12 +93,6 @@ export default function Editor({ locale, dict, homeDict }) {
     );
   }
 
-  const percent = state.total ? Math.round((state.loaded / state.total) * 100) : null;
-  const phaseText =
-    state.phase === "download" && state.total
-      ? t(dict.phaseDownload, { loaded: formatSize(state.loaded, locale), total: formatSize(state.total, locale) })
-      : dict[PHASES[state.phase] ?? "phaseLoad"];
-
   function onExport() {
     setTab("export");
     // On desktop the export section is always visible: move focus to Download.
@@ -147,51 +141,27 @@ export default function Editor({ locale, dict, homeDict }) {
           brush={{ ...brush, begin: (point) => edits.begin(point, brush.mode, brush.size), extend: edits.extend, end: edits.end }}
           dict={dict}
         >
-          {!layers && (
+          {!layers && state.status === "running" && (
+            <Processing state={state} previewUrl={previewUrl} dict={dict} locale={locale} onCancel={cancel} />
+          )}
+          {!layers && (state.status === "cancelled" || state.status === "error") && (
             <div className="absolute inset-0 flex items-center justify-center p-6">
               {previewUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not a site asset
                 <img src={previewUrl} alt="" className="absolute inset-0 size-full object-contain opacity-40" />
               )}
               <div className="relative flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-line bg-surface p-6 shadow-xl shadow-black/10">
-                {state.status === "running" && (
-                  <>
-                    <p role="status" className="font-medium">
-                      {phaseText}
-                    </p>
-                    <div
-                      role="progressbar"
-                      aria-label={phaseText}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={state.phase === "download" ? (percent ?? undefined) : undefined}
-                      className="h-2 overflow-hidden rounded-full bg-canvas"
-                    >
-                      <div
-                        className={`h-full rounded-full bg-brand ${state.phase === "download" && percent !== null ? "" : "w-1/3 animate-pulse"}`}
-                        style={state.phase === "download" && percent !== null ? { width: `${percent}%` } : undefined}
-                      />
-                    </div>
-                    <button type="button" onClick={cancel} className={buttonClass("ghost", "self-start")}>
-                      {dict.cancel}
-                    </button>
-                  </>
-                )}
-                {(state.status === "cancelled" || state.status === "error") && (
-                  <>
-                    <p role="alert" className="font-medium">
-                      {state.status === "cancelled" ? dict.cancelled : state.code === "decode" ? dict.errorDecode : dict.error}
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      <button type="button" onClick={() => start(file, { refine: true })} className={buttonClass("primary")}>
-                        {dict.retry}
-                      </button>
-                      <Link href={`/${locale}`} className={buttonClass("ghost")}>
-                        {dict.back}
-                      </Link>
-                    </div>
-                  </>
-                )}
+                <p role="alert" className="font-medium">
+                  {state.status === "cancelled" ? dict.cancelled : state.code === "decode" ? dict.errorDecode : dict.error}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" onClick={() => start(file, { refine: true })} className={buttonClass("primary")}>
+                    {dict.retry}
+                  </button>
+                  <Link href={`/${locale}`} className={buttonClass("ghost")}>
+                    {dict.back}
+                  </Link>
+                </div>
               </div>
             </div>
           )}

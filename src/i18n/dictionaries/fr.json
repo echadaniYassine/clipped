@@ -97,7 +97,18 @@
     "redo": "Rétablir",
     "tabRefine": "Retouche",
     "refineHint": "Peignez sur l'image pour faire revenir ou retirer des parties. Raccourcis : [ et ] changent la taille, Ctrl+Z annule.",
-    "brushArea": "Pinceau : faites glisser sur l'image pour {mode}"
+    "brushArea": "Pinceau : faites glisser sur l'image pour {mode}",
+    "processTitle": "Suppression du fond",
+    "stepModel": "Préparer le modèle",
+    "stepModelDownload": "Téléchargement, la première fois seulement : {loaded} sur {total}",
+    "stepModelStart": "Démarrage sur votre appareil…",
+    "stepModelDone": "Prêt",
+    "stepSubject": "Trouver le sujet",
+    "stepSubjectHint": "L'étape la plus longue. Votre photo reste sur cet appareil.",
+    "stepEdges": "Nettoyer les bords",
+    "stepWaiting": "En attente",
+    "elapsed": "{s} s",
+    "stepDone": "Terminé"
   },
   "notFound": {
     "title": "Page introuvable",

@@ -38,8 +38,11 @@ export default async function HomePage() {
             <ChooseButton>{home.choose}</ChooseButton>
             <p className="max-w-[32.5rem] text-sm text-muted">{home.hint}</p>
           </div>
-          <div className="hidden md:block">
-            <HeroScene label={home.sceneLabel} />
+          {/* On small screens the same scene, scaled down (its layout box is fixed). */}
+          <div className="mx-auto h-[18.5rem] w-[21rem] sm:h-[24.5rem] sm:w-[28.125rem] md:h-auto md:w-auto">
+            <div className="origin-top-left translate-x-5 scale-[0.56] sm:translate-x-0 sm:scale-75 md:scale-100">
+              <HeroScene label={home.sceneLabel} />
+            </div>
           </div>
         </section>
 
@@ -53,7 +56,10 @@ export default async function HomePage() {
           </h2>
           <ul className="grid gap-6 md:grid-cols-3">
             {FACTS.map(({ key, Icon, tile }) => (
-              <li key={key} className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-6">
+              <li
+                key={key}
+                className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-6 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-xl hover:shadow-black/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
                 <span className={`w-fit rounded-xl p-2.5 ${tile}`}>
                   <Icon aria-hidden="true" className="size-[1.375rem]" />
                 </span>

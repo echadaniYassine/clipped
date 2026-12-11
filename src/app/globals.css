@@ -119,3 +119,76 @@
   );
   background-size: 1rem 1rem;
 }
+
+/*
+  Motion. Every animation here is decoration: it stops under
+  prefers-reduced-motion (motion-reduce:animate-none in the markup).
+*/
+@theme {
+  /* A light band sweeping down the photo while the model works. */
+  --animate-scan: scan 2.4s ease-in-out infinite;
+  /* Hero scene: the brush erasing the background, in a 7 s loop. */
+  --animate-erase: erase 7s ease-in-out infinite;
+  --animate-brush: brush 7s ease-in-out infinite;
+  /* Floating panels in the hero scene. */
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes scan {
+    0% {
+      top: -20%;
+    }
+    100% {
+      top: 100%;
+    }
+  }
+  /* The un-erased background is clipped from the left as the brush passes. */
+  @keyframes erase {
+    0%,
+    8% {
+      clip-path: inset(0 0 0 0);
+    }
+    70%,
+    88% {
+      clip-path: inset(0 0 0 100%);
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes brush {
+    0%,
+    8% {
+      left: -2%;
+      top: 18%;
+      opacity: 1;
+    }
+    25% {
+      left: 28%;
+      top: 62%;
+    }
+    45% {
+      left: 55%;
+      top: 22%;
+    }
+    70% {
+      left: 98%;
+      top: 58%;
+      opacity: 1;
+    }
+    80%,
+    100% {
+      left: 98%;
+      top: 58%;
+      opacity: 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
+}

@@ -60,11 +60,11 @@ export default function DropZone({ locale, dict }) {
     >
       <label
         htmlFor={FILE_INPUT_ID}
-        className={`flex cursor-pointer flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-brand px-6 py-12 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-brand ${
+        className={`group flex cursor-pointer flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-brand px-6 py-12 transition-colors text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-brand ${
           dragging ? "bg-brand-soft" : "bg-surface hover:bg-brand-soft/40"
         }`}
       >
-        <span className="rounded-full bg-brand-soft p-3.5 text-brand">
+        <span className={`rounded-full bg-brand-soft p-3.5 text-brand transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none ${dragging ? "animate-bounce motion-reduce:animate-none" : ""}`}>
           <Upload aria-hidden="true" className="size-6" />
         </span>
         <span className="text-xl leading-7 font-semibold">{dragging ? dict.home.dropActive : dict.home.dropTitle}</span>

@@ -2,8 +2,9 @@
 // editor window, mid-way through erasing the background around a person.
 // Built from tokens, not an image, so it follows the theme. The scene always
 // uses the dark palette (scheme-dark), as in both Figma Home frames.
-// Static for now; the brush animation (paused under prefers-reduced-motion)
-// comes with the final polish.
+// Animated: the brush sweeps across and the old background disappears behind
+// it, in a 7 s loop, and the panels float. Under prefers-reduced-motion it
+// stays still, half erased, as in the Figma frame.
 import { Brush, Check, Eraser, Eye, Lock, Move, Search, WandSparkles } from "lucide-react";
 
 const TOOLS = [
@@ -50,26 +51,32 @@ export default function HeroScene({ label }) {
           </div>
           {/* Canvas: checkerboard where the background is already erased */}
           <div className="checker absolute top-8 right-0 bottom-0 left-11 overflow-hidden">
-            {/* Original background not yet erased: the part the brush hasn't reached */}
-            <div className="absolute -top-24 -left-40 h-[30rem] w-[30rem] rounded-full border-[7rem] border-glow-cyan" />
-            <div className="absolute top-0 left-[16rem] h-[23rem] w-40 bg-glow-cyan [clip-path:polygon(0_0,100%_0,100%_18%,40%_32%)]" />
+            {/* The original background, erased from the left as the brush passes */}
+            <div className="absolute inset-0 animate-erase bg-glow-cyan motion-reduce:animate-none motion-reduce:[clip-path:inset(0_0_0_55%)]">
+              <div className="absolute -top-16 left-[60%] size-40 rounded-full bg-glow-blue/70" />
+              <div className="absolute -bottom-10 -left-10 h-32 w-72 rounded-[50%] bg-glow-blue/50" />
+              <div className="absolute right-6 bottom-8 h-24 w-40 rounded-[50%] bg-glow-blue/40" />
+            </div>
             {/* The person (placeholder subject) */}
             <div className="absolute top-[2.8rem] left-[7.2rem] h-[20.2rem] w-[16.6rem]">
               <div className="absolute top-0 left-[4.4rem] h-[8.5rem] w-[7.8rem] rounded-[50%] bg-canvas" />
               <div className="absolute top-[1.6rem] left-[5.1rem] h-[8.3rem] w-[6.5rem] rounded-[50%] bg-line-strong" />
               <div className="absolute top-[9.5rem] left-0 h-[13rem] w-[16.6rem] rounded-t-[50%] bg-glow-coral" />
             </div>
-            {/* Brush cursor and size tip */}
-            <div className="absolute top-[12.4rem] left-[3.9rem] size-16 rounded-full border-[3px] border-glow-coral" />
-            <div className="absolute top-[15.6rem] left-[7.6rem] flex items-center gap-1.5 rounded-md bg-raised px-2 py-1">
-              <Eraser aria-hidden="true" className="size-3 text-ink" />
-              <span className="font-mono text-[0.6875rem] text-ink">64 px</span>
+            {/* Brush cursor and size tip, moving with the erase */}
+            <div className="absolute top-[58%] left-[55%] size-0 animate-brush motion-reduce:animate-none">
+              <div className="absolute -top-8 -left-8 size-16 rounded-full border-[3px] border-glow-coral shadow-[0_0_24px] shadow-glow-coral/60" />
+              <div className="absolute top-9 left-6 flex items-center gap-1.5 rounded-md bg-raised px-2 py-1">
+                <Eraser aria-hidden="true" className="size-3 text-ink" />
+                <span className="font-mono text-[0.6875rem] text-ink">64 px</span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Layers panel, lifted towards the viewer */}
-        <div className="absolute top-[9.4rem] left-[26.25rem] flex w-44 translate-z-20 flex-col gap-2 rounded-xl border border-line bg-raised p-3 shadow-[0_30px_60px_-10px] shadow-black/35">
+        <div className="absolute top-[9.4rem] left-[26.25rem] w-44 translate-z-20 transform-3d">
+        <div className="flex animate-float flex-col gap-2 rounded-xl border border-line bg-raised p-3 shadow-[0_30px_60px_-10px] shadow-black/35 motion-reduce:animate-none">
           <span className="text-[0.625rem] font-semibold text-muted">LAYERS</span>
           <LayerRow active name="Subject" icon={Eye} thumb={<span className="checker size-[1.625rem] rounded-[0.3125rem] border border-line" />} />
           <LayerRow
@@ -83,6 +90,8 @@ export default function HeroScene({ label }) {
             }
           />
           <LayerRow name="Background" icon={Lock} thumb={<span className="size-[1.625rem] rounded-[0.3125rem] border border-line bg-glow-cyan" />} />
+        </div>
+
         </div>
 
         {/* "Edge refine on" chip, lifted further */}

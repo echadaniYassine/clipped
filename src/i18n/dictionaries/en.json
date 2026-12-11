@@ -97,7 +97,18 @@
     "redo": "Redo",
     "tabRefine": "Refine",
     "refineHint": "Paint on the image to bring back or remove parts. Shortcuts: [ and ] change the size, Ctrl+Z undoes.",
-    "brushArea": "Brush: drag on the image to {mode}"
+    "brushArea": "Brush: drag on the image to {mode}",
+    "processTitle": "Removing the background",
+    "stepModel": "Get the model ready",
+    "stepModelDownload": "Downloading, first time only: {loaded} of {total}",
+    "stepModelStart": "Starting it on your device…",
+    "stepModelDone": "Ready",
+    "stepSubject": "Find the subject",
+    "stepSubjectHint": "The longest step. Your photo stays on this device.",
+    "stepEdges": "Clean the edges",
+    "stepWaiting": "Waiting",
+    "elapsed": "{s} s",
+    "stepDone": "Done"
   },
   "notFound": {
     "title": "Page not found",
