@@ -86,6 +86,12 @@ describe("refineEdges", () => {
     let maxDiff = 0;
     for (let i = 0; i < cropped.length; i++) maxDiff = Math.max(maxDiff, Math.abs(cropped[i] - full[i]));
     expect(maxDiff).toBeLessThanOrEqual(1); // float rounding only
+
+    // In strips (here 7 rows high, to cross many strip edges): same result.
+    const strips = refineEdges(rgba, alpha, W, H, { stripRows: 7 });
+    let stripDiff = 0;
+    for (let i = 0; i < strips.length; i++) stripDiff = Math.max(stripDiff, Math.abs(strips[i] - full[i]));
+    expect(stripDiff).toBeLessThanOrEqual(1);
   });
 
   it("returns the raw cut-out when nothing is soft", () => {
