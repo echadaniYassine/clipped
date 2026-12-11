@@ -1,21 +1,70 @@
-// Placeholder home page for milestone 0. It only proves that routing, i18n,
-// tokens and the theme/language switches work. The real Home is built from
-// the approved Figma frames.
+// Home, from the approved Figma frames "Home — Desktop/Mobile — Light/Dark".
+import { Lock, Maximize, PencilLine } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
-import LanguageToggle from "@/components/LanguageToggle";
-import ThemeToggle from "@/components/ThemeToggle";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import HeroScene from "@/components/home/HeroScene";
+import DropZone from "@/components/home/DropZone";
+import ChooseButton from "@/components/home/ChooseButton";
+
+const FACTS = [
+  { key: "fact1", Icon: Lock, tile: "bg-brand-soft text-brand" },
+  { key: "fact2", Icon: Maximize, tile: "bg-coral-soft text-coral" },
+  { key: "fact3", Icon: PencilLine, tile: "bg-cyan-soft text-cyan" },
+];
 
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary();
+  const { home } = dict;
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 py-16">
-      <div className="flex items-center gap-3">
-        <LanguageToggle current={locale} label={dict.nav.languageLabel} />
-        <ThemeToggle label={dict.nav.darkTheme} />
-      </div>
-      <h1 className="text-4xl font-bold">{dict.home.title}</h1>
-      <p className="text-muted">{dict.home.placeholder}</p>
-    </main>
+    <>
+      <SiteHeader locale={locale} dict={dict} />
+      <main className="mx-auto w-full max-w-[90rem] overflow-x-clip">
+        <section className="flex flex-col items-center gap-16 px-5 pt-8 pb-12 sm:px-10 lg:flex-row lg:pt-12 lg:pb-16 xl:px-20">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-6">
+            <p className="flex items-center gap-2 rounded-full bg-brand-soft px-3.5 py-2 text-sm font-medium text-brand">
+              <Lock aria-hidden="true" className="size-4" />
+              {home.pill}
+            </p>
+            <h1 className="max-w-[37.5rem] text-hero-sm font-bold tracking-hero sm:text-hero">
+              {home.titleStart}
+              <span className="text-brand">{home.titleBrand}</span>
+              {home.titleMiddle}
+              <span className="text-coral">{home.titleCoral}</span>
+              {home.titleEnd}
+            </h1>
+            <p className="max-w-[35rem] text-lg leading-7 text-muted sm:text-xl sm:leading-[1.875rem]">{home.lead}</p>
+            <ChooseButton>{home.choose}</ChooseButton>
+            <p className="max-w-[32.5rem] text-sm text-muted">{home.hint}</p>
+          </div>
+          <div className="hidden md:block">
+            <HeroScene label={home.sceneLabel} />
+          </div>
+        </section>
+
+        <section className="px-5 pb-16 sm:px-10 xl:px-20">
+          <DropZone locale={locale} dict={dict} />
+        </section>
+
+        <section id="how" aria-labelledby="how-title" className="scroll-mt-6 px-5 pb-20 sm:px-10 xl:px-20">
+          <h2 id="how-title" className="sr-only">
+            {home.factsTitle}
+          </h2>
+          <ul className="grid gap-6 md:grid-cols-3">
+            {FACTS.map(({ key, Icon, tile }) => (
+              <li key={key} className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-6">
+                <span className={`w-fit rounded-xl p-2.5 ${tile}`}>
+                  <Icon aria-hidden="true" className="size-[1.375rem]" />
+                </span>
+                <h3 className="text-xl leading-7 font-semibold">{home[`${key}Title`]}</h3>
+                <p className="text-muted">{home[`${key}Body`]}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+      <SiteFooter dict={dict} />
+    </>
   );
 }

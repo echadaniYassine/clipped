@@ -10,35 +10,6 @@
   and the decorative glow-blue / glow-cyan / glow-coral (never for text).
 */
 @theme {
-  /* Each color is light-dark(light value, dark value), picked from color-scheme. */
-  --color-canvas: light-dark(#f5f5f4, #111113);
-  --color-surface: light-dark(#ffffff, #1a1a1d);
-  /* The selected option in a segmented control: lifts off the track. */
-  --color-raised: light-dark(#ffffff, #26262a);
-  --color-ink: light-dark(#18181b, #ededef);
-  --color-muted: light-dark(#5b5b63, #a1a1aa);
-  /* Decorative dividers. */
-  --color-line: light-dark(#e4e4e7, #2e2e33);
-  /* Borders of controls (fields, switches, ghost buttons): 3:1 or more. */
-  --color-line-strong: light-dark(#8a8a93, #6e6e78);
-  --color-brand: light-dark(#1d4ed8, #6b9bff);
-  --color-brand-ink: light-dark(#ffffff, #0b1530);
-  --color-brand-soft: light-dark(#e6edfd, #17223d);
-  --color-coral: light-dark(#c8321f, #ff7a6b);
-  --color-coral-soft: light-dark(#ffe7e3, #3a1714);
-  --color-cyan: light-dark(#0e7490, #3dd6ef);
-  --color-cyan-soft: light-dark(#dcf6fb, #0f2f36);
-  --color-danger: light-dark(#c0261c, #ff8a7d);
-
-  /* Transparency checkerboard behind cut-out images (the recurring motif). */
-  --color-check-a: light-dark(#ffffff, #2a2a2e);
-  --color-check-b: light-dark(#e7e7ea, #1f1f22);
-
-  /* Blurred glows behind the hero scene. Decoration only, never text. */
-  --color-glow-blue: light-dark(#3b82f6, #2563eb);
-  --color-glow-cyan: light-dark(#22d3ee, #0891b2);
-  --color-glow-coral: light-dark(#ff6b5b, #e5483b);
-
   /* Type scale from the Figma frames: size / line-height */
   --text-hero: 4rem; /* 64px */
   --text-hero--line-height: 4.25rem; /* 68px */
@@ -58,11 +29,63 @@
   so `font-sans` and `font-mono` work in markup.
 */
 @theme inline {
+  /* Colours: the values live in :root below (light-dark pairs). */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-danger: var(--danger);
+  --color-check-a: var(--check-a);
+  --color-check-b: var(--check-b);
+  --color-glow-blue: var(--glow-blue);
+  --color-glow-cyan: var(--glow-cyan);
+  --color-glow-coral: var(--glow-coral);
+
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @layer base {
+  /*
+    Colour tokens, each light-dark(light value, dark value). They are declared on
+    :root and again on .scheme-dark / .scheme-light elements, so light-dark() is
+    resolved with that element's color-scheme (the hero scene is always dark).
+  */
+  :root,
+  .scheme-dark,
+  .scheme-light {
+    --canvas: light-dark(#f5f5f4, #111113);
+    --surface: light-dark(#ffffff, #1a1a1d);
+    --raised: light-dark(#ffffff, #26262a); /* selected option in a segmented control */
+    --ink: light-dark(#18181b, #ededef);
+    --muted: light-dark(#5b5b63, #a1a1aa);
+    --line: light-dark(#e4e4e7, #2e2e33); /* decorative dividers */
+    --line-strong: light-dark(#8a8a93, #6e6e78); /* control borders, 3:1 or more */
+    --brand: light-dark(#1d4ed8, #6b9bff);
+    --brand-ink: light-dark(#ffffff, #0b1530);
+    --brand-soft: light-dark(#e6edfd, #17223d);
+    --coral: light-dark(#c8321f, #ff7a6b);
+    --coral-soft: light-dark(#ffe7e3, #3a1714);
+    --cyan: light-dark(#0e7490, #3dd6ef);
+    --cyan-soft: light-dark(#dcf6fb, #0f2f36);
+    --danger: light-dark(#c0261c, #ff8a7d);
+    --check-a: light-dark(#ffffff, #2a2a2e); /* transparency checkerboard */
+    --check-b: light-dark(#e7e7ea, #1f1f22);
+    --glow-blue: light-dark(#3b82f6, #2563eb); /* glows: decoration only, never text */
+    --glow-cyan: light-dark(#22d3ee, #0891b2);
+    --glow-coral: light-dark(#ff6b5b, #e5483b);
+  }
+
   /*
     Light or dark: follow the system unless the theme switch saved a choice
     (the small script in layout.js sets data-theme before the first paint).
