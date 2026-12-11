@@ -11,13 +11,12 @@ function drawCutout(canvas, width, height, rgba) {
   canvas.getContext("2d").putImageData(new ImageData(rgba, width, height), 0, 0);
 }
 
-// Test settings from the URL, e.g. /en/lab?device=wasm&dtype=fp32&arena=0&model=local
+// Test settings from the URL, e.g. /en/lab?device=wasm&dtype=fp32&arena=0
 function readOverrides() {
   const params = new URLSearchParams(window.location.search);
   const overrides = {};
   if (params.get("device")) overrides.device = params.get("device");
   if (params.get("dtype")) overrides.dtype = params.get("dtype");
-  if (params.get("model")) overrides.model = params.get("model");
   const sessionOptions = {};
   if (params.get("arena") === "0") Object.assign(sessionOptions, { enableCpuMemArena: false, enableMemPattern: false });
   if (params.get("log")) sessionOptions.logSeverityLevel = Number(params.get("log"));

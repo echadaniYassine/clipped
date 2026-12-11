@@ -5,13 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "prebuild": "npm run check:i18n && node scripts/copy-ort-assets.mjs",
+    "prebuild": "npm run check:i18n && node scripts/copy-ort-assets.mjs && node scripts/prepare-model.mjs",
     "check:i18n": "node scripts/check-dictionaries.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "predev": "node scripts/copy-ort-assets.mjs"
+    "predev": "node scripts/copy-ort-assets.mjs && node scripts/prepare-model.mjs"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",

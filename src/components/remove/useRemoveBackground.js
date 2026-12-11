@@ -40,7 +40,7 @@ export function useRemoveBackground() {
     workerRef.current = null;
   };
 
-  // overrides: { device, dtype, sessionOptions, model } for testing other settings.
+  // overrides: { device, dtype, sessionOptions } for testing other settings.
   const start = useCallback((file, { refine = true, overrides = {} } = {}) => {
     const startedAt = performance.now();
 
@@ -75,7 +75,7 @@ export function useRemoveBackground() {
         stopWorker();
         setState({ status: "error", code: "unknown", message: event.message });
       };
-      worker.postMessage({ type: "run", file, refine, device, dtype: overrides.dtype, sessionOptions: overrides.sessionOptions, model: overrides.model });
+      worker.postMessage({ type: "run", file, refine, device, dtype: overrides.dtype, sessionOptions: overrides.sessionOptions });
     };
 
     launch(overrides.device ?? (webGpuFailedBefore() ? "wasm" : undefined), false);

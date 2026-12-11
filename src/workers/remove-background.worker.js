@@ -16,9 +16,12 @@ import { MODEL } from "../lib/model-config";
 import { refineEdges } from "../lib/refine/edge-refine";
 import { toBitmap } from "./lib/heic";
 
-// Model files come from the Hugging Face Hub (pinned revision) and are kept
-// in the browser's Cache Storage, so the second visit needs no download.
-env.allowLocalModels = false;
+// Model files come from our own site (/models/, prepared at build time by
+// scripts/prepare-model.mjs), never from the Hugging Face Hub, and are kept in
+// the browser's Cache Storage, so the second visit needs no download.
+env.allowLocalModels = true;
+env.allowRemoteModels = false;
+env.localModelPath = "/models/";
 env.useBrowserCache = true;
 
 // Serve onnxruntime's WebAssembly runtime from our own site (see
@@ -46,15 +49,11 @@ async function pickDevice() {
 
 let segmenterPromise = null;
 let device = null;
-function loadSegmenter(forced, { dtype = MODEL.dtype, sessionOptions, model } = {}) {
+function loadSegmenter(forced, { dtype = MODEL.dtype, sessionOptions } = {}) {
   segmenterPromise ??= (async () => {
     device = forced ?? (await pickDevice());
-    // model "local": the rewritten copy served from /models/ (see scripts/split-wide-concats.cjs).
-    const local = model === "local";
-    env.allowLocalModels = local;
-    env.localModelPath = "/models/";
-    return pipeline("background-removal", local ? MODEL.localId : MODEL.repo, {
-      ...(local ? { local_files_only: true } : { revision: MODEL.revision }),
+    return pipeline("background-removal", MODEL.localId, {
+      local_files_only: true,
       dtype,
       device,
       ...(sessionOptions ? { session_options: sessionOptions } : {}),
@@ -85,7 +84,7 @@ async function decode(file) {
 
 // dtype / sessionOptions: optional overrides, used by the lab page to test
 // other settings (for example fp32, or a smaller memory arena).
-async function run({ file, refine, device: forced, dtype, sessionOptions, model }) {
+async function run({ file, refine, device: forced, dtype, sessionOptions }) {
   const timings = {};
   let t = performance.now();
   const lap = (name) => {
@@ -95,7 +94,7 @@ async function run({ file, refine, device: forced, dtype, sessionOptions, model 
   };
 
   post({ type: "progress", phase: "load" });
-  const segment = await loadSegmenter(forced, { dtype, sessionOptions, model });
+  const segment = await loadSegmenter(forced, { dtype, sessionOptions });
   lap("load");
 
   post({ type: "progress", phase: "decode" });
