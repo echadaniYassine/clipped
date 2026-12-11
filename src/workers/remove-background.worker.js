@@ -12,7 +12,7 @@
 // Cancel = the page calls worker.terminate(): the browser stops this worker
 // at once, wherever it is. The downloaded model stays in the browser cache.
 import { env, pipeline, RawImage } from "@huggingface/transformers";
-import { MODEL } from "../lib/model-config";
+import { MODEL, MODEL_CPU } from "../lib/model-config";
 import { refineEdges } from "../lib/refine/edge-refine";
 import { toBitmap } from "./lib/heic";
 
@@ -49,12 +49,14 @@ async function pickDevice() {
 
 let segmenterPromise = null;
 let device = null;
-function loadSegmenter(forced, { dtype = MODEL.dtype, sessionOptions } = {}) {
+function loadSegmenter(forced, { dtype, sessionOptions } = {}) {
   segmenterPromise ??= (async () => {
     device = forced ?? (await pickDevice());
-    return pipeline("background-removal", MODEL.localId, {
+    // WebGPU runs the 1024 px model; the CPU path needs the 512 px one (memory).
+    const model = device === "webgpu" ? MODEL : MODEL_CPU;
+    return pipeline("background-removal", model.localId, {
       local_files_only: true,
-      dtype,
+      dtype: dtype ?? model.dtype,
       device,
       ...(sessionOptions ? { session_options: sessionOptions } : {}),
       progress_callback: (info) => {
